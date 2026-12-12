@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Panel · Mundo Mati</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#FFF8F0;color:#2A1A12;font-size:16px}
+header{background:#E3263F;color:#fff;padding:14px 16px;font-weight:800;font-size:18px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header button{background:#fff3;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+h2{font-size:17px;margin:0 0 10px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:2px solid #E8D6C6;border-radius:12px;margin:4px 0 10px;background:#fff;font-family:inherit}
+button.b{border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:15px;background:#E3263F;color:#fff;cursor:pointer}
+button.g{background:#0E8A55}button.s{background:#F1E4D8;color:#2A1A12}button.y{background:#F6B21B;color:#2A1A12}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.tabs button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:800;font-size:14px;background:#F1E4D8;color:#2A1A12}
+.tabs button.on{background:#2A1A12;color:#fff}.tabs i{font-style:normal;background:#E3263F;color:#fff;border-radius:99px;padding:1px 7px;margin-left:4px;font-size:12px}
+.lic{border:2px solid #F1E4D8;border-radius:14px;padding:12px;margin-bottom:10px}
+.lic.off{opacity:.6;background:#f6f0ea}
+.em{font-weight:800;word-break:break-all}.mut{color:#7A6658;font-size:13.5px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12.5px;font-weight:800;margin-right:4px}
+.fa{background:#E8F6EE;color:#0E6B43}.au{background:#E7EEFF;color:#2D47B5}.of{background:#FDE5E7;color:#B0122B}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.row button{flex:1 1 auto;padding:9px 10px;font-size:14px}
+.dev{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;padding:6px 0;border-top:1px dashed #E8D6C6}
+.dev button{padding:6px 10px;font-size:13px}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2A1A12;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;z-index:9;max-width:90%;text-align:center}
+.hide{display:none}.empty{text-align:center;color:#7A6658;padding:18px 0}
+</style></head><body>
+<header><span>Panel de Mundo Mati</span><button id="out" class="hide">Salir</button></header>
+<main>
+ <div id="login" class="box">
+  <h2>Entrar</h2><p class="mut">Escribe tu contraseña de gestión (la que guardaste como <b>ADMIN_PASSWORD</b>).</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Contraseña">
+  <button class="b" id="go" style="width:100%">ENTRAR</button>
+ </div>
+ <div id="app" class="hide">
+  <div class="tabs"><button data-t="req" class="on">Peticiones<i id="nreq">0</i></button><button data-t="lic">Compras<i id="nlic">0</i></button><button data-t="new">Dar acceso</button><button data-t="mail">📩 Emails<i id="nmail">0</i></button></div>
+  <div id="t-req"></div>
+  <div id="t-lic" class="hide"><input id="q" placeholder="🔎 Buscar por email o nombre"><div id="lics"></div></div>
+  <div id="t-mail" class="hide"><div class="box"><h2>📩 Emails de las islas gratis</h2><p class="mut">Adultos que han desbloqueado una isla y han aceptado recibir novedades. Si alguien pide la baja, bórralo con 🗑️.</p>
+   <button class="b g" id="csv" style="width:100%">⬇️ Descargar la lista (Excel/CSV)</button></div><input id="qm" placeholder="🔎 Buscar email"><div id="leads"></div></div>
+  <div id="t-new" class="hide box">
+   <h2>Dar acceso a mano</h2><p class="mut">Por ejemplo, si alguien pagó de otra forma, si escribió mal su email en Ko-fi o para un regalo.</p>
+   <label>Email</label><input id="ne" type="email" placeholder="correo@ejemplo.com">
+   <label>Nombre (opcional)</label><input id="nn" placeholder="Nombre">
+   <label>Tipo</label><select id="nt"><option value="familia">Familia (3 aparatos)</option><option value="aula">Aula (30 aparatos)</option></select>
+   <label>Aparatos</label><input id="nl" type="number" min="1" max="200" value="3">
+   <button class="b g" id="nb" style="width:100%">✅ DAR ACCESO</button>
+  </div>
+ </div>
+</main>
+<script>
+let PW = sessionStorage.getItem('mati_adm') || '', D = {lics: [], reqs: [], leads: []};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fd = s => s ? new Date(s).toLocaleString('es-ES', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—';
+function note(t) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = t; document.body.appendChild(m); setTimeout(() => m.remove(), 2600); }
+async function api(action, extra) {
+  const r = await fetch('api/admin', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({pw: PW, action}, extra || {}))});
+  const j = await r.json().catch(() => ({ok: false, error: 'red'}));
+  if (j.error === 'pw') { logout(); note('Contraseña incorrecta'); }
+  else if (!j.ok) note({nodb: 'Falta conectar la base de datos (revisa las claves de Upstash)', nopass: 'Falta la clave ADMIN_PASSWORD', notfound: 'No existe ese email', email: 'Email no válido', slow: 'Demasiados intentos, espera unos minutos'}[j.error] || 'Error, prueba otra vez');
+  return j;
+}
+function logout() { PW = ''; sessionStorage.removeItem('mati_adm'); $('#app').classList.add('hide'); $('#out').classList.add('hide'); $('#login').classList.remove('hide'); }
+async function load() { const j = await api('list'); if (!j.ok) return false; D = j; $('#login').classList.add('hide'); $('#app').classList.remove('hide'); $('#out').classList.remove('hide'); draw(); return true; }
+function licCard(l) {
+  const req = D.reqs.find(r => r.email === l.email);
+  return `<div class="lic ${l.active ? '' : 'off'}" data-e="${esc(l.email)}">
+   <div class="em">${esc(l.email)}</div><div class="mut">${esc(l.name || 'Sin nombre')} · desde ${fd(l.created)}${l.manual ? ' · a mano' : ''}</div>
+   <div style="margin-top:6px"><span class="pill ${l.type === 'aula' ? 'au' : 'fa'}">${l.type === 'aula' ? 'AULA' : 'FAMILIA'}</span>${l.active ? '' : '<span class="pill of">ANULADA</span>'}<b>📱 ${l.devices.length} de ${l.limit} aparatos</b>${req ? ' · <b style="color:#B0122B">pide +' + req.n + '</b>' : ''}</div>
+   ${l.devices.map(d => `<div class="dev"><span>📱 ${esc(d.ua || 'Aparato')} · ${fd(d.at)}</span><button class="b s" data-a="removedev" data-d="${esc(d.id)}">Quitar</button></div>`).join('')}
+   <div class="row"><button class="b g" data-a="add" data-n="1">+1 aparato</button><button class="b g" data-a="add" data-n="2">+2</button><button class="b s" data-a="add" data-n="-1">−1</button>
+   ${l.active ? '<button class="b y" data-a="revoke">⛔ Anular</button>' : '<button class="b g" data-a="activate">✅ Reactivar</button>'}<button class="b s" data-a="delete">🗑️</button></div></div>`;
+}
+const SRC = {isla2: '🏝️ Isla Tema 2', isla1: '🏝️ Isla Tema 1'};
+function drawLeads() {
+  const L = D.leads || []; $('#nmail').textContent = L.length; const q = $('#qm').value.trim().toLowerCase();
+  const ls = L.filter(l => !q || l.email.includes(q));
+  $('#leads').innerHTML = ls.length ? ls.map(l => `<div class="lic" data-e="${esc(l.email)}"><div class="em">${esc(l.email)}</div>
+   <div class="mut">${(l.srcs || []).map(s => esc(SRC[s] || s)).join(' · ')} · desde ${fd(l.first)}</div>
+   <div class="mut">✅ Permiso: adulto y novedades · ${fd(l.consent && l.consent.at)}</div>
+   <div class="row"><button class="b s" data-a="leaddel">🗑️ Borrar (baja)</button></div></div>`).join('') : '<div class="box empty">' + (q ? 'Nada con esa búsqueda' : 'Aún no hay emails') + '</div>';
+}
+function csv() {
+  const rows = [['email', 'islas', 'primera_vez', 'ultima_vez', 'permiso_adulto', 'permiso_novedades', 'fecha_permiso']].concat((D.leads || []).map(l => [l.email, (l.srcs || []).join(' '), l.first, l.last, 'si', 'si', l.consent && l.consent.at]));
+  const txt = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'text/csv;charset=utf-8'})); a.download = 'emails_mundo_mati_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function draw() {
+  $('#nreq').textContent = D.reqs.length; $('#nlic').textContent = D.lics.length; drawLeads();
+  $('#t-req').innerHTML = D.reqs.length ? D.reqs.map(r => { const l = D.lics.find(x => x.email === r.email);
+    return `<div class="box lic" data-e="${esc(r.email)}"><div class="em">${esc(r.email)}</div><div class="mut">${fd(r.at)} · ${l ? `${l.type === 'aula' ? 'Aula' : 'Familia'}, usa ${l.devices.length} de ${l.limit}` : 'sin compra'}</div>
+     <p style="margin:8px 0 0"><b>Pide ${r.n} aparato${r.n > 1 ? 's' : ''} más.</b>${r.msg ? '<br>«' + esc(r.msg) + '»' : ''}</p>
+     <div class="row"><button class="b g" data-a="approve" data-n="${r.n}">✅ Dar +${r.n}</button>${r.n > 1 ? '<button class="b g" data-a="approve" data-n="1">Dar +1</button>' : ''}<button class="b s" data-a="deny">No</button></div></div>`; }).join('')
+    : '<div class="box empty">No hay peticiones pendientes 🎉</div>';
+  const q = $('#q').value.trim().toLowerCase();
+  const ls = D.lics.filter(l => !q || l.email.includes(q) || (l.name || '').toLowerCase().includes(q));
+  $('#lics').innerHTML = ls.length ? ls.map(licCard).join('') : '<div class="box empty">' + (q ? 'Nada con esa búsqueda' : 'Aún no hay compras') + '</div>';
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('.tabs button'); if (t) { document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === t)); ['req', 'lic', 'new', 'mail'].forEach(k => $('#t-' + k).classList.toggle('hide', k !== t.dataset.t)); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const email = b.closest('[data-e]').dataset.e, a = b.dataset.a;
+  if (a === 'leaddel' && !confirm('¿Borrar ' + email + ' de la lista de novedades? (por ejemplo, si ha pedido la baja)')) return;
+  if (a === 'delete' && !confirm('¿Borrar del todo la licencia de ' + email + '? Sus aparatos dejarán de entrar.')) return;
+  if (a === 'revoke' && !confirm('¿Anular el acceso de ' + email + '? Sus aparatos dejarán de entrar cuando tengan internet.')) return;
+  if (a === 'resetdev' && !confirm('¿Quitar todos los aparatos?')) return;
+  b.disabled = true;
+  const j = await api(a, {email, n: +b.dataset.n || 0, dev: b.dataset.d});
+  if (j.ok) { note({add: 'Hecho', approve: '✅ Ampliación dada', deny: 'Petición quitada', revoke: '⛔ Anulada', activate: '✅ Reactivada', removedev: 'Aparato quitado', delete: 'Borrada', leaddel: 'Email borrado'}[a] || 'Hecho'); await load(); } else b.disabled = false;
+});
+$('#q').addEventListener('input', draw);
+$('#qm').addEventListener('input', drawLeads);
+$('#csv').onclick = csv;
+$('#nt').addEventListener('change', () => $('#nl').value = $('#nt').value === 'aula' ? 30 : 3);
+$('#nb').onclick = async () => { const j = await api('create', {email: $('#ne').value, name: $('#nn').value, type: $('#nt').value, limit: +$('#nl').value}); if (j.ok) { note('✅ Acceso dado a ' + j.lic.email); $('#ne').value = $('#nn').value = ''; await load(); } };
+$('#go').onclick = async () => { PW = $('#pw').value; if (await load()) sessionStorage.setItem('mati_adm', PW); };
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+$('#out').onclick = logout;
+if (PW) load();
+</script></body></html>
