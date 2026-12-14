@@ -12,3 +12,5 @@
   Cache-Control: no-cache
 /isla-galaxia/*
   Cache-Control: no-cache
+/poster-vivo/*
+  Cache-Control: no-cache
