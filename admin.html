@@ -71,7 +71,7 @@ function licCard(l) {
    <div class="row"><button class="b g" data-a="add" data-n="1">+1 aparato</button><button class="b g" data-a="add" data-n="2">+2</button><button class="b s" data-a="add" data-n="-1">−1</button>
    ${l.active ? '<button class="b y" data-a="revoke">⛔ Anular</button>' : '<button class="b g" data-a="activate">✅ Reactivar</button>'}<button class="b s" data-a="delete">🗑️</button></div></div>`;
 }
-const SRC = {isla2: '🏝️ Isla Tema 2', isla1: '🏝️ Isla Tema 1'};
+const SRC = {isla2: '🏝️ Isla Tema 2', isla1: '🚀 Misión Galaxia (Tema 1)'};
 function drawLeads() {
   const L = D.leads || []; $('#nmail').textContent = L.length; const q = $('#qm').value.trim().toLowerCase();
   const ls = L.filter(l => !q || l.email.includes(q));

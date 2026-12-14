@@ -10,3 +10,5 @@
   Cache-Control: no-cache
 /isla-divisibilidad/*
   Cache-Control: no-cache
+/isla-galaxia/*
+  Cache-Control: no-cache
